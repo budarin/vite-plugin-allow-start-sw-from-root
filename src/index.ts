@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite';
 
 export function allowStartSwFromRootPlugin(pathToSw: string): Plugin {
-    const swPath = new URL(pathToSw, import.meta.url).pathname;
+    const swPath = pathToSw.startsWith('/') ? pathToSw : `/${pathToSw}`;
 
     return {
         name: 'vite-plugin-allow-start-sw-from-root',
@@ -9,7 +9,8 @@ export function allowStartSwFromRootPlugin(pathToSw: string): Plugin {
 
         configureServer: (server) => {
             server.middlewares.use((req, res, next) => {
-                if (req.url === swPath) {
+                const pathname = req.url?.split('?')[0] ?? '';
+                if (pathname === swPath) {
                     res.setHeader('Service-Worker-Allowed', '/');
                 }
 

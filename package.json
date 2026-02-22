@@ -1,6 +1,6 @@
 {
     "name": "@budarin/vite-plugin-allow-start-sw-from-root",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Vite plugin to allow service worker start from root of a project",
     "keywords": [
         "vite",
@@ -21,10 +21,10 @@
         "vite": ">=5.0.0"
     },
     "devDependencies": {
-        "@types/node": "^24.9.2",
-        "prettier": "^3.6.2",
+        "@types/node": "^24.10.13",
+        "prettier": "^3.8.1",
         "typescript": "^5.9.3",
-        "vite": "^7.1.12"
+        "vite": "^7.3.1"
     },
     "scripts": {
         "build": "tsc",
