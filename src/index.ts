@@ -1,21 +1,32 @@
 import type { Plugin } from 'vite';
 
 export function allowStartSwFromRootPlugin(pathToSw: string): Plugin {
-    const swPath = pathToSw.startsWith('/') ? pathToSw : `/${pathToSw}`;
+  let base = '/';
 
-    return {
-        name: 'vite-plugin-allow-start-sw-from-root',
-        apply: 'serve',
+  return {
+    name: 'vite-plugin-allow-start-sw-from-root',
+    apply: 'serve',
 
-        configureServer: (server) => {
-            server.middlewares.use((req, res, next) => {
-                const pathname = req.url?.split('?')[0] ?? '';
-                if (pathname === swPath) {
-                    res.setHeader('Service-Worker-Allowed', '/');
-                }
+    configResolved(config) {
+      // например: '/', '/app/', '/foo/bar/'
+      base = config.base || '/';
+      // убираем лишний хвостовой слэш, кроме корня
+      if (base !== '/' && base.endsWith('/')) base = base.slice(0, -1);
+    },
 
-                next();
-            });
-        },
-    };
+    configureServer(server) {
+      const swPath = pathToSw.startsWith('/')
+        ? pathToSw
+        : `${base}/${pathToSw}`.replace(/\/+/g, '/');
+
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0] ?? '';
+        if (pathname === swPath) {
+          // вместо жёсткого '/'
+          res.setHeader('Service-Worker-Allowed', base);
+        }
+        next();
+      });
+    },
+  };
 }
